@@ -1,0 +1,64 @@
+main { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+.entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+h1 + p { margin: 0; }
+h2 { font-size: 1.1rem; margin: 1.5rem 0 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+.carte h2 { margin-top: 0; }
+
+.carte {
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.discret { color: var(--discret); font-size: 0.85rem; }
+.etat { color: var(--discret); font-size: 0.9rem; margin: 0.5rem 0 0; }
+.erreur { color: var(--erreur); font-size: 0.9rem; margin: 0.5rem 0 0; }
+.succes { color: var(--succes); font-size: 0.9rem; margin: 0.5rem 0 0; }
+
+button {
+  font: inherit; border: none; border-radius: 8px; padding: 0.5rem 1rem;
+  background: var(--accent); color: white; cursor: pointer; margin: 0.25rem 0.5rem 0.25rem 0;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secondaire { background: transparent; color: inherit; border: 1px solid var(--bordure); padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+button.danger { background: transparent; color: var(--erreur); border: 1px solid var(--erreur); padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+
+input, select {
+  font: inherit; padding: 0.4rem 0.5rem; border-radius: 8px;
+  border: 1px solid var(--bordure); background: var(--fond); color: inherit;
+}
+input[type='number'] { width: 6rem; }
+
+/* Jetons */
+.jetons { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+.jetons li { display: flex; align-items: center; gap: 0.75rem; }
+
+/* Formulaire */
+.formulaire .ligne { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.75rem 0 0.25rem; align-items: center; }
+.formulaire .ligne select { margin-left: 0.25rem; }
+.fichier { cursor: pointer; color: var(--accent); display: inline-block; margin-bottom: 0.5rem; }
+.fichier input { display: none; }
+.choix { border: 1px solid var(--bordure); border-radius: 8px; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.choix legend { font-size: 0.85rem; color: var(--discret); padding: 0 0.25rem; }
+
+/* Défis */
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.grille .carte { margin: 0; }
+.defi header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.defi img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--fond); }
+.defi.annule { opacity: 0.6; }
+.badge { font-size: 0.8rem; background: var(--fond); border: 1px solid var(--bordure); border-radius: 999px; padding: 0.15rem 0.6rem; }
+.badge.modo { color: var(--accent); }
+
+.jauge { height: 8px; border-radius: 999px; background: var(--humain); overflow: hidden; margin-top: 0.75rem; }
+.jauge div { height: 100%; background: var(--ia); transition: width 0.3s; }
+.repartition { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--discret); margin: 0.35rem 0; }
+
+.vote { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; margin-top: 0.5rem; }
+.vote input { width: 100%; box-sizing: border-box; }
+.vote button { flex: 1; margin-right: 0; }
+.actions { display: flex; flex-wrap: wrap; }

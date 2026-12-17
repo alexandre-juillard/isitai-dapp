@@ -1,0 +1,34 @@
+:root {
+  --fond: #f4f3f8;
+  --carte: #ffffff;
+  --bordure: #dedbe8;
+  --texte: #1c1b22;
+  --discret: #6c6879;
+  --accent: #5b4bdb;
+  --ia: #5b4bdb;
+  --humain: #e0a33a;
+  --erreur: #c0392b;
+  --succes: #1e8c4e;
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #141318;
+    --carte: #1e1d24;
+    --bordure: #33313d;
+    --texte: #ecebf0;
+    --discret: #a09dab;
+    --accent: #7c6ff0;
+    --ia: #7c6ff0;
+    --humain: #e8b04f;
+    --erreur: #ff7a6b;
+    --succes: #4cc483;
+  }
+}
+
+body { margin: 0; background: var(--fond); color: var(--texte); }
+a { color: var(--accent); }
+code { font-size: 0.9em; }
