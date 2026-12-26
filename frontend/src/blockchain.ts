@@ -95,6 +95,7 @@ const messagesErreurs: Record<string, string> = {
   MauvaiseReponse: 'La réponse ne correspond pas à l’empreinte publiée.',
   RienAReclamer: 'Rien à réclamer.',
   ERC20InsufficientBalance: 'Solde de jetons insuffisant.',
+  RobinetTropTot: 'Vous avez déjà reçu vos 100 IAI : réessayez 24 h après votre dernier passage.',
 }
 
 export function messageErreur(err: unknown): string {

@@ -195,7 +195,7 @@ Le script lit lui-même le nombre de décimales du jeton.
 Fonctions disponibles dans `IsitAI.sol` :
 - `definirDurees(min, max, delaiRevelation)` : bornes du compte à rebours (appliquées depuis `contracts/.env` par `npm run durees:local` ou `durees:sepolia`) ;
 - `definirPrelevements(commission, bonusAuteur)` : en points de base (300 = 3 %), 20 % au total maximum ;
-- `definirModerateur(adresse, true)` : donne le droit d'annuler un défi (bouton 🚩 dans l'interface) ;
+- `definirModerateur(adresse, true)` : donne le droit d'annuler un défi (section « Modération » de chaque défi dans l'interface) ;
 - `retirerJeton(adresse)` : plus de nouveaux défis dans ce jeton, les défis en cours continuent.
 
 ## Limites connues (pistes d'amélioration pour le projet)
@@ -203,7 +203,7 @@ Fonctions disponibles dans `IsitAI.sol` :
 - **L'auteur connaît la réponse** : il pourrait voter avec un second compte. La mise maximale limite
   le gain possible. Pistes : réputation, liste de comptes vérifiés, plafond de gains par auteur.
 - **Les votes sont publics** : on peut suivre la majorité. Piste : un second commit-reveal pour les votes.
-- **La réponse secrète vit dans le navigateur de l'auteur** : bouton « Exporter mes réponses secrètes »
-  pour la sauvegarder.
+- **La réponse secrète vit dans le navigateur de l'auteur** : boutons « Exporter mes réponses »
+  pour la sauvegarder et « Restaurer une sauvegarde » pour la retrouver dans un autre navigateur.
 - **Le serveur de modération est centralisé** : c'est un compromis assumé. La blockchain garantit
   le jeu, le serveur garantit le contenu.

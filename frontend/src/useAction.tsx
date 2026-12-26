@@ -31,8 +31,14 @@ export function useAction() {
 }
 
 export function MessagesAction({ action }: { action: ReturnType<typeof useAction> }) {
-  if (action.etat) return <p className="etat">⏳ {action.etat}</p>
-  if (action.erreur) return <p className="erreur">{action.erreur}</p>
-  if (action.succes) return <p className="succes">{action.succes}</p>
+  if (action.etat) {
+    return (
+      <p className="message etat" role="status">
+        <span className="rond" aria-hidden="true" /> {action.etat}
+      </p>
+    )
+  }
+  if (action.erreur) return <p className="message erreur" role="alert">{action.erreur}</p>
+  if (action.succes) return <p className="message succes" role="status">{action.succes}</p>
   return null
 }

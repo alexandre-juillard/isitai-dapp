@@ -23,6 +23,24 @@ export function enregistrerSecret(chainId: number, imageCid: string, secret: Sec
 export const lireSecret = (chainId: number, imageCid: string): Secret | undefined =>
   tous()[cleDefi(chainId, imageCid)]
 
+const estSecret = (s: unknown): s is Secret => {
+  const { reponse, sel } = (s ?? {}) as Partial<Secret>
+  return (reponse === 1 || reponse === 2) && typeof sel === 'string' && /^0x[0-9a-f]{64}$/i.test(sel)
+}
+
+/**
+ * Restaure une sauvegarde créée par `exporterSecrets`. Les réponses déjà présentes dans ce
+ * navigateur sont conservées. Renvoie le nombre de réponses lues, ou lève une erreur si le fichier est invalide.
+ */
+export function importerSecrets(json: string) {
+  const lus: unknown = JSON.parse(json)
+  if (!lus || typeof lus !== 'object' || Array.isArray(lus) || !Object.values(lus).every(estSecret)) {
+    throw new Error('Sauvegarde invalide.')
+  }
+  localStorage.setItem(CLE, JSON.stringify({ ...lus, ...tous() }))
+  return Object.keys(lus).length
+}
+
 /** Télécharge tous les secrets dans un fichier JSON (sauvegarde). */
 export function exporterSecrets() {
   const lien = document.createElement('a')
