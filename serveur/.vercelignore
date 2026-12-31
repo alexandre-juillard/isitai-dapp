@@ -1,0 +1,4 @@
+.env
+.env.*
+donnees
+node_modules

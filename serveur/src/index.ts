@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { serve } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { getAddress, isAddress } from "viem";
 import { adresseJeu, signerCertificat } from "./certificat.js";
@@ -31,8 +31,19 @@ app.get("/api/sante", (c) =>
  * POST /api/moderer  (formulaire multipart : image, auteur, chainId)
  * 1. nettoie l'image  2. la fait analyser  3. la publie  4. signe le certificat
  */
+/** Adresse IP du visiteur : fournie par Vercel dans x-forwarded-for, sinon lue sur la connexion (local). */
+function adresseIp(c: Context): string {
+  const transmise = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
+  if (transmise) return transmise;
+  try {
+    return getConnInfo(c).remote.address ?? "inconnue";
+  } catch {
+    return "inconnue";
+  }
+}
+
 app.post("/api/moderer", bodyLimit({ maxSize: TAILLE_MAX_OCTETS + 100_000 }), async (c) => {
-  const ip = getConnInfo(c).remote.address ?? "inconnue";
+  const ip = adresseIp(c);
   if (tropDEnvois(ip)) return c.json({ erreur: "Trop d'envois, réessayez dans une heure." }, 429);
 
   const corps = await c.req.parseBody();
@@ -41,7 +52,7 @@ app.post("/api/moderer", bodyLimit({ maxSize: TAILLE_MAX_OCTETS + 100_000 }), as
   const chainId = Number(corps.chainId);
 
   if (!(fichier instanceof File)) return c.json({ erreur: "Aucune image reçue." }, 400);
-  if (fichier.size > TAILLE_MAX_OCTETS) return c.json({ erreur: "Image trop lourde (8 Mo max)." }, 413);
+  if (fichier.size > TAILLE_MAX_OCTETS) return c.json({ erreur: "Image trop lourde (4 Mo max)." }, 413);
   if (!isAddress(auteur)) return c.json({ erreur: "Adresse de l'auteur invalide." }, 400);
 
   const jeu = adresseJeu(chainId);
@@ -98,8 +109,14 @@ app.get("/api/images/:nom", async (c) => {
   return c.body(new Uint8Array(image), 200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, immutable" });
 });
 
-serve({ fetch: app.fetch, port: PORT }, () => {
-  console.log(`Serveur de modération IsitAI sur http://localhost:${PORT}`);
-  console.log(`  modération : ${MODE_MODERATION}   stockage : ${PINATA_JWT ? "IPFS (Pinata)" : "disque local"}`);
-  console.log(`  adresse signataire : ${compteModeration.address}`);
-});
+// Sur Vercel, la plateforme appelle elle-même l'application exportée ci-dessous (une fonction par requête).
+// En local (`npm start`), on lance un serveur Node classique.
+if (!process.env.VERCEL) {
+  serve({ fetch: app.fetch, port: PORT }, () => {
+    console.log(`Serveur de modération IsitAI sur http://localhost:${PORT}`);
+    console.log(`  modération : ${MODE_MODERATION}   stockage : ${PINATA_JWT ? "IPFS (Pinata)" : "disque local"}`);
+    console.log(`  adresse signataire : ${compteModeration.address}`);
+  });
+}
+
+export default app;

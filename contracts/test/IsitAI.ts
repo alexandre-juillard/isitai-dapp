@@ -266,6 +266,26 @@ describe("IsitAI", async function () {
       await jeuBob.write.reclamer([0n]);
       assert.equal(await iai.read.balanceOf([bob.account.address]), parseEther("1000"));
     });
+
+    it("refuse d'annuler un défi expiré : la caution ne peut pas être versée deux fois", async function () {
+      const { iai, jeu } = await networkHelpers.loadFixture(deployer);
+      await publierDefi(jeu.address, iai.address);
+      const [jeuBob, jeuCarole] = await Promise.all([bob, carole].map((j) => pour(jeu.address, j)));
+      await jeuBob.write.voter([0n, IA, parseEther("10")]);
+      await jeuCarole.write.voter([0n, HUMAIN, parseEther("40")]);
+
+      // L'auteur ne révèle pas : Bob réclame sa mise + sa part de caution
+      await time.increase(HEURE + JOUR + 1n);
+      await jeuBob.write.reclamer([0n]);
+
+      const jeuModo = await pour(jeu.address, moderateur);
+      await viem.assertions.revertWithCustomError(jeuModo.write.annuler([0n, "trop tard"]), jeu, "RevelationTerminee");
+
+      // Carole touche bien sa part, et le contrat n'a rien versé de trop
+      await jeuCarole.write.reclamer([0n]);
+      assert.equal(await iai.read.balanceOf([carole.account.address]), parseEther("1004"));
+      assert.equal(await iai.read.balanceOf([jeu.address]), 0n);
+    });
   });
 
   describe("plusieurs jetons", function () {

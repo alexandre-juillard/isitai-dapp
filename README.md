@@ -38,7 +38,7 @@ Cas particuliers gérés par le contrat :
 |---|---|
 | Personne n'a trouvé | Tout le monde est remboursé |
 | L'auteur ne révèle jamais | Les joueurs sont remboursés **et** se partagent sa caution |
-| Un modérateur annule le défi | Les joueurs sont remboursés, la caution est confisquée |
+| Un modérateur annule le défi (jusqu'à la fin du délai de révélation) | Les joueurs sont remboursés, la caution est confisquée |
 | Défi expiré sans aucun vote | « Clore ce défi » envoie la caution à la trésorerie |
 
 ## Notions de Solidity à étudier dans le code
@@ -174,6 +174,69 @@ et le contrat stocke leur CID. Côté frontend, `VITE_IPFS_GATEWAY` choisit la p
    npm run deploy:sepolia
    ```
 5. Relancez le serveur et le frontend (avec `VITE_SEPOLIA_RPC_URL` = votre endpoint QuickNode).
+
+> ⚠️ N'utilisez **jamais** un compte de test Hardhat (`0xf39F…`, `0x3C44…`, etc.) sur Sepolia : leurs clés
+> privées sont publiques et des robots vident en quelques secondes l'ETH qu'on y envoie. Le compte de
+> déploiement (propriétaire du contrat) et la trésorerie doivent être un compte MetaMask créé pour l'occasion.
+
+---
+
+## Déploiement Vercel
+
+L'application est en ligne sur **https://isitai-two.vercel.app**. Elle repose sur deux projets Vercel
+créés à partir de ce dépôt, et sur les contrats déployés sur Sepolia.
+
+```
+ Navigateur ──► isitai (frontend/, site Vite statique)
+                   │  /api/*  (rewrite dans frontend/vercel.json)
+                   ▼
+                isitai-api (serveur/, application Hono en fonction Vercel) ──► Claude, Pinata
+```
+
+| Élément | Valeur |
+|---|---|
+| Site | https://isitai-two.vercel.app (projet `isitai`, dossier `frontend/`) |
+| API de modération | https://isitai-api.vercel.app (projet `isitai-api`, dossier `serveur/`) |
+| Contrat `IsitAI` (Sepolia) | `0x81D4ea2f5397E147094c85D70bf9259B417B6008` |
+| Jeton `IAI` (Sepolia) | `0xf31B34E62a67aD5eFB3775178B82E97A3e81973D` |
+| Propriétaire et trésorerie | `0xB0A56C2d2fFaa8A60a70aa5ccf8621742D6CaEa4` |
+| Signataire de modération | `0x9485E1576215513dbE318Ba20C4202B1aB5C4fe5` |
+
+### Étapes réalisées
+
+1. **Contrats sur Sepolia** : correction du contrat (un modérateur ne peut plus annuler un défi expiré), nouveau
+   compte MetaMask approvisionné en SepETH, puis `npm run deploy:sepolia -- --reset` depuis `contracts/`.
+   Les durées courtes de `contracts/.env` ont été conservées pour la démonstration.
+2. **Adaptation du code** :
+   - `serveur/src/index.ts` exporte l'application Hono (`export default app`) ; le serveur Node local ne démarre
+     que hors de Vercel. L'IP du visiteur est lue dans `x-forwarded-for`.
+   - Taille maximale des images ramenée à **4 Mo** (Vercel refuse les requêtes de plus de 4,5 Mo).
+   - `frontend/src/contrats.generated.ts` est désormais suivi par Git : sur Vercel, le dossier `contracts/`
+     n'est pas disponible et `npm run sync` garde ce fichier tel quel.
+   - `vercel.json` dans chaque dossier (framework `hono` / `vite`, rewrite `/api/*`) et `.vercelignore`
+     pour ne jamais envoyer les fichiers `.env`.
+3. **Vercel CLI** : `npm install --global vercel`, `vercel login`, puis dans chaque dossier
+   `vercel link --project <nom>` et `vercel deploy --prod`.
+4. **Variables d'environnement** (`vercel env add <NOM> production`, jamais dans Git) :
+
+   | Projet | Variables |
+   |---|---|
+   | `isitai-api` | `MODERATEUR_CLE_PRIVEE`, `MODERATION=claude`, `ANTHROPIC_API_KEY`, `PINATA_JWT`, `ISITAI_ADRESSE_11155111`, `LIMITE_PAR_HEURE` |
+   | `isitai` | `VITE_REOWN_PROJECT_ID`, `VITE_IPFS_GATEWAY` (passerelle Pinata) ; `VITE_SEPOLIA_RPC_URL` facultatif (RPC public sinon) |
+
+5. **Reown** : domaine `isitai-two.vercel.app` ajouté à la liste des domaines autorisés du projet.
+6. **Vérifications** : `/api/sante` répond `moderation: claude, stockage: ipfs`, puis partie complète testée
+   dans le navigateur avec deux comptes MetaMask (robinet, publication, vote, révélation, gains).
+
+### Mettre à jour le site
+
+Après une modification, redéployez le dossier concerné (`frontend/` ou `serveur/`) :
+```powershell
+vercel deploy --prod
+```
+Une variable d'environnement modifiée n'est prise en compte qu'au déploiement suivant. Si les contrats sont
+redéployés, lancez `npm run sync` dans `frontend/`, committez `contrats.generated.ts`, mettez à jour
+`ISITAI_ADRESSE_11155111` dans `isitai-api`, puis redéployez les deux projets.
 
 ## Ajouter le coin d'un camarade
 

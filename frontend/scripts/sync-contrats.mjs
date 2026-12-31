@@ -10,6 +10,11 @@ const sortie = join(ici, "..", "src", "contrats.generated.ts");
 
 function abi(fichier, nom) {
   const chemin = join(contrats, "artifacts", "contracts", fichier, `${nom}.json`);
+  if (!existsSync(chemin) && existsSync(sortie)) {
+    // Ex. sur Vercel : seul le dossier frontend/ est disponible, on garde le fichier déjà généré (suivi par Git).
+    console.log(`ℹ️  ${nom} introuvable : on garde src/contrats.generated.ts tel quel.`);
+    process.exit(0);
+  }
   if (!existsSync(chemin)) {
     console.error(`❌ ${nom} introuvable. Lancez d'abord \`npm run compile\` dans contracts/.`);
     process.exit(1);

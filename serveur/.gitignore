@@ -1,3 +1,7 @@
 node_modules
 .env
 donnees
+
+.vercel
+.env*
+!.env.example

@@ -23,6 +23,7 @@ export const MODE_MODERATION = lire("MODERATION", "claude") as "claude" | "desac
 /** JWT Pinata. Vide : les images sont stockées sur le disque du serveur (pratique en local). */
 export const PINATA_JWT = process.env.PINATA_JWT ?? "";
 
-export const TAILLE_MAX_OCTETS = 8 * 1024 * 1024; // 8 Mo
+// 4 Mo : Vercel refuse les requêtes de plus de 4,5 Mo (image + champs du formulaire)
+export const TAILLE_MAX_OCTETS = 4 * 1024 * 1024;
 export const LIMITE_PAR_HEURE = Number(process.env.LIMITE_PAR_HEURE ?? 30);
 export const VALIDITE_CERTIFICAT_S = 60 * 60; // le certificat doit être utilisé dans l'heure

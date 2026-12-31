@@ -289,10 +289,13 @@ contract IsitAI is Ownable, ReentrancyGuard, EIP712 {
     // =====================================================================
 
     /// @notice Annuler un défi signalé : les joueurs sont remboursés, la caution est confisquée.
+    ///         Possible seulement jusqu'à la fin du délai de révélation : ensuite, le défi est expiré et
+    ///         les joueurs ont peut-être déjà réclamé leur part de caution (elle serait versée deux fois).
     function annuler(uint256 id, string calldata motif) external nonReentrant defiExiste(id) {
         if (!estModerateur[msg.sender] && msg.sender != owner()) revert PasAutorise();
         Defi storage d = defis[id];
         if (d.etat != Etat.Ouvert) revert MauvaisEtat();
+        if (block.timestamp > d.finRevelation) revert RevelationTerminee();
 
         d.etat = Etat.Annule;
         emit DefiAnnule(id, msg.sender, motif);

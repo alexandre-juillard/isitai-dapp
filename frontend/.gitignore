@@ -22,7 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-src/contrat.generated.ts
 .env.local
-src/contrats.generated.ts
 .env.local
+
+.vercel
+.env*
+!.env.example

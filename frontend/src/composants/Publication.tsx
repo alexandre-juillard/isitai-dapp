@@ -9,7 +9,7 @@ import { afficher, type Jeton } from '../useJetons'
 import { Sauvegarde } from './Sauvegarde'
 
 const UNITES = { minutes: 60, heures: 3600, jours: 86400 } as const
-const TAILLE_MAX_OCTETS = 8 * 1024 * 1024 // même limite que le serveur de modération
+const TAILLE_MAX_OCTETS = 4 * 1024 * 1024 // même limite que le serveur de modération
 
 /** 300 → « 5 min », 7200 → « 2 h », 604800 → « 7 j » */
 function formaterDuree(secondes: bigint | undefined) {
@@ -71,7 +71,7 @@ export function Publication({
     if (!fichier.type.startsWith('image/')) {
       setErreurImage('Ce fichier n’est pas une image.')
     } else if (fichier.size > TAILLE_MAX_OCTETS) {
-      setErreurImage('Cette image dépasse 8 Mo : choisissez-en une plus légère.')
+      setErreurImage('Cette image dépasse 4 Mo : choisissez-en une plus légère.')
     } else {
       setErreurImage('')
       setImage(fichier)
@@ -172,7 +172,7 @@ export function Publication({
           ) : (
             <>
               <span className="lien">Choisir une image</span>
-              <span className="discret">ou la déposer ici, 8 Mo maximum</span>
+              <span className="discret">ou la déposer ici, 4 Mo maximum</span>
             </>
           )}
         </label>

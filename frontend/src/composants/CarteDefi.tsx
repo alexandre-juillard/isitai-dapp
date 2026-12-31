@@ -226,7 +226,7 @@ export function CarteDefi({
           </div>
         </details>
       )}
-      {peutModerer && defi.etat === ETAT.Ouvert && (
+      {peutModerer && defi.etat === ETAT.Ouvert && phase !== 'expire' && (
         <details>
           <summary>Modération</summary>
           <label htmlFor={`motif-${id}`}>Motif de l’annulation (public)</label>
